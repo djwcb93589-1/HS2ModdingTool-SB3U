@@ -1,0 +1,13 @@
+{
+  "blender": "",
+  "sb3_directory": "",
+  "game_zip_reader": "",
+  "asset_catalog": ".local/assets/catalog.json",
+  "references": {
+    "body": "resources/references/body.fbx",
+    "head": "resources/references/head-reference.obj"
+  },
+  "id_registry": ".local/registry/mod-ids.jsonl",
+  "privacy_terms": null,
+  "bone_list": "resources/references/standard-bones.xlsx"
+}

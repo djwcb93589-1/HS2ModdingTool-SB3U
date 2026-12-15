@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "path_base": "catalog-directory",
+  "assets": [
+    {"id": "template-top", "name": "上装模板", "kind": "template", "modules": ["packaging"], "path": "templates/top.unity3d", "use": "核对模板授权及全穿和半脱后在任务副本中编辑"},
+    {"id": "template-accessory", "name": "饰品模板", "kind": "template", "modules": ["packaging"], "path": "templates/accessory.unity3d", "use": "核对挂点、槽和组件，使用任务副本"}
+  ]
+}

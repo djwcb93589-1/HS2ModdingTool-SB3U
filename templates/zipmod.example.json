@@ -1,0 +1,9 @@
+{
+  "staging": "stage",
+  "files": [
+    "manifest.xml",
+    "abdata/chara/example/top.unity3d",
+    "abdata/list/characustom/00/fo_top_00.csv"
+  ],
+  "output": "../deliverables/example_mod.zipmod"
+}

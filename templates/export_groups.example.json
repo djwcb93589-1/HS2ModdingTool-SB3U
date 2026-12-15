@@ -1,0 +1,5 @@
+{
+  "groups": [
+    {"filename": "example_top.fbx", "roots": ["Armature"], "meshes": ["Garment"]}
+  ]
+}

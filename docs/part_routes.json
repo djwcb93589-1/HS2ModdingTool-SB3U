@@ -1,0 +1,798 @@
+{
+  "schema_version": 1,
+  "parts": [
+    {
+      "id": "cloth",
+      "name": "贴身布料与柔性衣壳",
+      "aliases": [
+        "布料",
+        "袖子",
+        "软布",
+        "cloth",
+        "丝袜",
+        "贴身软层"
+      ],
+      "classify": "先区分皮肤替代层、保留平顺曲面的衣壳和原本悬空的布片。",
+      "stages": {
+        "fitting": {
+          "read": [
+            "modules/fitting/docs/fitting_principles.md#衣壳与身体细节"
+          ],
+          "tools": [
+            "modules/fitting/scripts/deformation_fields.py",
+            "modules/fitting/scripts/analyze_mesh_contact.py"
+          ],
+          "checks": [
+            "身体间隙、截面松量、纹样拉伸和接缝；看三角内部及被遮挡表面。"
+          ],
+          "avoid": [
+            "不整圈膨胀；不把皮肤细节压进衣壳；先权重排查再为动作穿插改几何。"
+          ],
+          "conditional": [
+            {
+              "when": "供体、姿态和权重原因已排除，确需有限局部接触修正",
+              "read": [
+                "modules/fitting/docs/local_surface_fit.md#3-固定参考面上的局部接触修正"
+              ]
+            },
+            {
+              "when": "出现斑点、折面或原版与候选受光差异",
+              "read": [
+                "modules/fitting/docs/viewport_materials.md#法线与几何诊断"
+              ]
+            }
+          ]
+        },
+        "rigging": {
+          "read": [
+            "modules/rigging/docs/weights.md#普通服装与手套"
+          ],
+          "tools": [
+            "modules/rigging/scripts/inspect_scene.py"
+          ],
+          "checks": [
+            "在目标四影响与实际三角划分下看默认姿势、相关关节和同位接缝；不能只验裁剪前权重。"
+          ],
+          "avoid": [
+            "不把机械共同权重扩大到整段袖面；只转主骨不足以证明游戏正确。"
+          ],
+          "conditional": [
+            {
+              "when": "柔性衣壳连接机械硬件",
+              "read": [
+                "modules/rigging/docs/weights.md#机械接口与贴身袖面"
+              ]
+            },
+            {
+              "when": "已有供体正确但表面采样不足，或准备增加几何补偿",
+              "read": [
+                "modules/rigging/docs/weights.md#细分防穿模补偿与平顺度"
+              ]
+            },
+            {
+              "when": "插值/平滑后超过四影响，尤其含同族辅助链",
+              "read": [
+                "modules/rigging/docs/weights.md#四骨预算与主骨连续性"
+              ],
+              "tools": [
+                "modules/rigging/scripts/influence_budget.py"
+              ]
+            },
+            {
+              "when": "需身体辅助骨跟随，或标准参考不足以解释实际游戏形变",
+              "read": [
+                "modules/rigging/docs/dynamics.md#运行时身体与服装对照"
+              ],
+              "tools": [
+                "modules/rigging/scripts/runtime_skinning.py"
+              ]
+            },
+            {
+              "when": "新播放器、原生求解组件替换，或播放异常而暂停正常",
+              "read": [
+                "modules/rigging/docs/dynamics.md#播放顺序与原生替代"
+              ]
+            },
+            {
+              "when": "需要重放实际动力记录或排查帧率差异",
+              "read": [
+                "modules/rigging/docs/dynamics.md#回放坐标与更新频率"
+              ]
+            }
+          ]
+        },
+        "packaging": {
+          "read": [
+            "modules/packaging/docs/materials.md#源材质审计",
+            "modules/packaging/docs/materials.md#装甲与布料的局部质感"
+          ],
+          "tools": [
+            "modules/packaging/scripts/sb3u.py",
+            "modules/packaging/scripts/build_zipmod.py",
+            "modules/packaging/scripts/check_zipmod.py"
+          ],
+          "checks": [
+            "核对实际面片、UV和表面分区；全穿、半脱及饰品逐实例回读。"
+          ],
+          "avoid": [
+            "不按白色、金色或硬度自动决定金属度；不为材质微调重做贴合或权重。"
+          ]
+        }
+      },
+      "stop_when": "已完成当前变更所需检查且无新证据时结束，不循环扩大范围。"
+    },
+    {
+      "id": "rigid",
+      "name": "硬甲与保形饰件",
+      "aliases": [
+        "硬甲",
+        "甲片",
+        "金属",
+        "装甲",
+        "rigid"
+      ],
+      "classify": "刚性是结构要求，金属度是材质属性；非金属白甲片也可需要刚性绑定。",
+      "stages": {
+        "fitting": {
+          "read": [
+            "modules/fitting/docs/rigid_and_flexible_regions.md#先判断结构再选择算法"
+          ],
+          "tools": [
+            "modules/fitting/scripts/rigid_regions.py"
+          ],
+          "checks": [
+            "整组中轴线、原比例、挂点、硬边、剪切和相邻软层过渡。"
+          ],
+          "avoid": [
+            "不用逐点身体吸附、无依据非等比缩放或按材质/连通岛统一归类。"
+          ],
+          "conditional": [
+            {
+              "when": "需要从原件恢复被改坏的硬件",
+              "read": [
+                "modules/fitting/docs/rigid_and_flexible_regions.md#从原件恢复形状接回认可版本"
+              ]
+            }
+          ]
+        },
+        "rigging": {
+          "read": [
+            "modules/rigging/docs/weights.md#硬甲的刚性驱动与安装方向"
+          ],
+          "tools": [
+            "modules/rigging/scripts/skinning_surface.py"
+          ],
+          "checks": [
+            "弯曲后的边长和共同驱动；相邻布边与半脱；原权重到目标骨架仍需验证。"
+          ],
+          "avoid": [
+            "不按静态最近骨决定归属；不把整片混合组件锁成单骨。"
+          ],
+          "conditional": [
+            {
+              "when": "同一部件含硬件与柔性杯边或连接层",
+              "read": [
+                "modules/rigging/docs/weights.md#混合组件与胸杯软边"
+              ]
+            }
+          ]
+        },
+        "packaging": {
+          "read": [
+            "modules/packaging/docs/materials.md#源材质审计",
+            "modules/packaging/docs/materials.md#装甲与布料的局部质感"
+          ],
+          "tools": [
+            "modules/packaging/scripts/sb3u.py",
+            "modules/packaging/scripts/build_zipmod.py",
+            "modules/packaging/scripts/check_zipmod.py"
+          ],
+          "checks": [
+            "核对实际面片、UV和表面分区；全穿、半脱及饰品逐实例回读。"
+          ],
+          "avoid": [
+            "不按白色、金色或硬度自动决定金属度；不为材质微调重做贴合或权重。"
+          ]
+        }
+      },
+      "stop_when": "已完成当前变更所需检查且无新证据时结束，不循环扩大范围。"
+    },
+    {
+      "id": "joint",
+      "name": "机械关节与外壳",
+      "aliases": [
+        "机械关节",
+        "肘关节",
+        "机械肘",
+        "joint"
+      ],
+      "classify": "先识别转轴、连杆、外壳、封口与外部袖面，再判断各段归属。",
+      "stages": {
+        "fitting": {
+          "read": [
+            "modules/fitting/docs/rigid_and_flexible_regions.md#机械装配与左右屈曲轴"
+          ],
+          "tools": [
+            "modules/fitting/scripts/rigid_regions.py",
+            "modules/fitting/scripts/analyze_rig_fit.py"
+          ],
+          "checks": [
+            "原装配间距、左右手性、肢体尺寸、真实连接和外围柔性过渡。"
+          ],
+          "avoid": [
+            "不把内部机械重叠用于推大整圈袖子；错误预览轴不能驱动修模。"
+          ]
+        },
+        "rigging": {
+          "read": [
+            "modules/rigging/docs/weights.md#机械接口与贴身袖面",
+            "modules/rigging/docs/weights.md#硬甲的刚性驱动与安装方向"
+          ],
+          "tools": [
+            "modules/rigging/scripts/skinning_surface.py"
+          ],
+          "checks": [
+            "双侧垂臂、屈曲及正反扭转；先单独修硬件再比较袖面。"
+          ],
+          "avoid": [
+            "不把辅助骨相对主骨的正常位移直接判为鼓包。"
+          ]
+        },
+        "packaging": {
+          "read": [
+            "modules/packaging/docs/materials.md#装甲与布料的局部质感"
+          ],
+          "tools": [
+            "modules/packaging/scripts/sb3u.py",
+            "modules/packaging/scripts/build_zipmod.py",
+            "modules/packaging/scripts/check_zipmod.py"
+          ],
+          "checks": [
+            "遮罩限定确需替代身体的机械区域；普通袖面仍须贴合；关节弱反射侧视。"
+          ],
+          "avoid": [
+            "不扩大遮罩掩盖外袖穿皮；不以发光补金属发黑。"
+          ],
+          "conditional": [
+            {
+              "when": "结构确需替代身体且当前分类允许遮罩",
+              "read": [
+                "modules/packaging/docs/components.md#身体遮罩的分类入口"
+              ]
+            }
+          ]
+        }
+      },
+      "stop_when": "已完成当前变更所需检查且无新证据时结束，不循环扩大范围。"
+    },
+    {
+      "id": "hand",
+      "name": "手套与手指",
+      "aliases": [
+        "手套",
+        "手指",
+        "虎口",
+        "hand"
+      ],
+      "classify": "分开指部软面、手背硬甲、腕部连接与机械接口。",
+      "stages": {
+        "fitting": {
+          "read": [
+            "modules/fitting/docs/fitting_principles.md#手与指端",
+            "modules/fitting/docs/validation.md#纹样形变检查"
+          ],
+          "tools": [
+            "modules/fitting/scripts/local_surface_fit.py"
+          ],
+          "checks": [
+            "逐指宽厚、指端、虎口、图案比例；掌背和两侧对照原件。"
+          ],
+          "avoid": [
+            "不全手平滑或膨胀；不能让邻指成为供体。"
+          ]
+        },
+        "rigging": {
+          "read": [
+            "modules/rigging/docs/weights.md#局部刷权重与串指排查"
+          ],
+          "tools": [
+            "modules/rigging/scripts/inspect_scene.py",
+            "modules/rigging/scripts/skinning_surface.py"
+          ],
+          "checks": [
+            "轻屈到握拳、单指与双向屈腕、同位UV缝、四影响后串指。"
+          ],
+          "avoid": [
+            "不只测手腕；不让后续小岛步骤覆盖整片手甲的驱动。"
+          ],
+          "conditional": [
+            {
+              "when": "有独立手甲或腕部覆盖层",
+              "read": [
+                "modules/rigging/docs/weights.md#手甲与屈腕"
+              ]
+            }
+          ]
+        },
+        "packaging": {
+          "read": [
+            "modules/packaging/docs/materials.md#源材质审计",
+            "modules/packaging/docs/materials.md#装甲与布料的局部质感"
+          ],
+          "tools": [
+            "modules/packaging/scripts/sb3u.py",
+            "modules/packaging/scripts/build_zipmod.py",
+            "modules/packaging/scripts/check_zipmod.py"
+          ],
+          "checks": [
+            "按左右实际 UV/槽映射材质，在同光照下对照；共享图集和全穿/半脱逐实例核对。"
+          ],
+          "avoid": [
+            "不按白色、金色或硬度自动决定金属度；不为材质微调重做贴合或权重。"
+          ],
+          "conditional": [
+            {
+              "when": "迁移左右材质，或一侧与 Blender 外观不同",
+              "read": [
+                "modules/packaging/docs/materials.md#颜色空间与-uv",
+                "modules/packaging/docs/materials.md#法线格式与转换",
+                "modules/packaging/docs/materials.md#网格法线与-fbx-导出"
+              ]
+            }
+          ]
+        }
+      },
+      "stop_when": "已完成当前变更所需检查且无新证据时结束，不循环扩大范围。"
+    },
+    {
+      "id": "shoe",
+      "name": "高跟鞋与鞋袜",
+      "aliases": [
+        "鞋子",
+        "高跟",
+        "靴子",
+        "鞋袜",
+        "鞋甲",
+        "护胫",
+        "踝带",
+        "shoe"
+      ],
+      "classify": "已贴高跟Pose与中性Rest区分；鞋壳、靴面、鞋跟和扣饰分别判断。",
+      "stages": {
+        "fitting": {
+          "read": [
+            "modules/fitting/docs/shoe_and_seam_fitting.md#高跟形状与脚部姿态"
+          ],
+          "tools": [
+            "modules/fitting/scripts/analyze_sole_profile.py",
+            "modules/fitting/scripts/rigid_regions.py"
+          ],
+          "checks": [
+            "受限脚部姿态、后跟轴、脚底、靴口、踝线与相邻硬件原形。"
+          ],
+          "avoid": [
+            "不改身体网格来迁就鞋；不以脚踝的局部正常代替整鞋检查。"
+          ],
+          "conditional": [
+            {
+              "when": "修鞋跟偏心或连接曲线",
+              "read": [
+                "modules/fitting/docs/shoe_and_seam_fitting.md#后跟偏心与连接曲线"
+              ]
+            },
+            {
+              "when": "脚背上方余量大或鞋甲静止时悬空",
+              "read": [
+                "modules/fitting/docs/shoe_and_seam_fitting.md#脚背余量与鞋甲安装位置"
+              ]
+            }
+          ]
+        },
+        "rigging": {
+          "read": [
+            "modules/rigging/docs/weights.md#高跟鞋与已贴合鞋袜"
+          ],
+          "tools": [
+            "modules/rigging/scripts/high_heel_weight_transfer.py"
+          ],
+          "checks": [
+            "混合矩阵逆解Rest；屈膝、脚踝、转脚与步态组合；装饰与靴面同向跟随。"
+          ],
+          "avoid": [
+            "已贴Pose的鞋袜不先清Pose再普通传权重；不把整脚踝锁死。"
+          ],
+          "conditional": [
+            {
+              "when": "弯踝时跨关节的甲片与踝带错开或金属变软",
+              "read": [
+                "modules/rigging/docs/weights.md#跨关节硬件的安装点与转角"
+              ]
+            }
+          ]
+        },
+        "packaging": {
+          "read": [
+            "modules/packaging/docs/components.md#高跟鞋数据",
+            "modules/packaging/docs/materials.md#装甲与布料的局部质感"
+          ],
+          "tools": [
+            "modules/packaging/scripts/sb3u.py",
+            "modules/packaging/scripts/build_zipmod.py",
+            "modules/packaging/scripts/check_zipmod.py"
+          ],
+          "checks": [
+            "核对实际高跟数据，并用源遮罩和各材质槽的实际 UV 区分金属、漆面与织物。"
+          ],
+          "avoid": [
+            "鞋子不因属于硬壳就全金属，也不自动需要身体遮罩。"
+          ]
+        }
+      },
+      "stop_when": "已完成当前变更所需检查且无新证据时结束，不循环扩大范围。"
+    },
+    {
+      "id": "chain",
+      "name": "裙摆与自由骨链",
+      "aliases": [
+        "裙摆",
+        "飘带",
+        "披风",
+        "骨链",
+        "长布片",
+        "chain"
+      ],
+      "classify": "贴身根部与悬空段分开；明确此次只校静态还是包含动力。",
+      "stages": {
+        "fitting": {
+          "read": [
+            "modules/fitting/docs/rigid_and_flexible_regions.md#裙片原曲线与骨链",
+            "modules/rigging/docs/static_chain_alignment.md#原形对应和覆盖"
+          ],
+          "tools": [
+            "modules/rigging/scripts/chain_geometry.py",
+            "modules/fitting/scripts/deformation_fields.py"
+          ],
+          "checks": [
+            "原垂坠轮廓、图案、链头尾覆盖、源曲率与真实父链。"
+          ],
+          "avoid": [
+            "不按高度拼接两套不同变形；不把悬空段投到身体；不拉直源曲链。"
+          ]
+        },
+        "rigging": {
+          "read": [
+            "modules/rigging/docs/weights.md#保留额外骨骼的服装",
+            "modules/rigging/docs/static_chain_alignment.md#合成验证与下一阶段"
+          ],
+          "tools": [
+            "modules/rigging/scripts/chain_geometry.py",
+            "modules/rigging/scripts/runtime_skinning.py"
+          ],
+          "checks": [
+            "根部连接、原链权重比例、行走父骨；静态需求完成后停在约定节点。"
+          ],
+          "avoid": [
+            "不全模型REPLACE身体权重；用户只要静态时不扩展摆动测试。"
+          ],
+          "conditional": [
+            {
+              "when": "本次确有摆动需求或修改动力驱动",
+              "read": [
+                "modules/rigging/docs/dynamics.md#布片与刚性饰件",
+                "modules/rigging/docs/dynamics.md#播放顺序与原生替代"
+              ]
+            },
+            {
+              "when": "需身体辅助骨对应或实际动力回放",
+              "read": [
+                "modules/rigging/docs/dynamics.md#运行时身体与服装对照",
+                "modules/rigging/docs/dynamics.md#回放坐标与更新频率"
+              ]
+            }
+          ]
+        },
+        "packaging": {
+          "read": [
+            "modules/packaging/docs/components.md#additional-bones"
+          ],
+          "tools": [
+            "modules/packaging/scripts/sb3u.py",
+            "modules/packaging/scripts/build_zipmod.py",
+            "modules/packaging/scripts/check_zipmod.py"
+          ],
+          "checks": [
+            "实际额外根、父级、组件与半脱映射；只验证本次变更。"
+          ],
+          "avoid": [
+            "不因改材质重复做动力调参。"
+          ],
+          "conditional": [
+            {
+              "when": "新增或修改动力组件参数",
+              "read": [
+                "modules/packaging/docs/components.md#动力骨配置"
+              ]
+            }
+          ]
+        }
+      },
+      "stop_when": "已完成当前变更所需检查且无新证据时结束，不循环扩大范围。"
+    },
+    {
+      "id": "head",
+      "name": "头发与独立饰品",
+      "aliases": [
+        "头发",
+        "头饰",
+        "面罩",
+        "饰品",
+        "head"
+      ],
+      "classify": "固定饰件、贴脸壳和发丝/自由链分开；游戏分类由用户决定。",
+      "stages": {
+        "fitting": {
+          "read": [
+            "modules/fitting/docs/hair_accessory_fitting.md#原版完整头型和局部修正"
+          ],
+          "tools": [
+            "modules/fitting/scripts/deformation_fields.py"
+          ],
+          "checks": [
+            "完整头型与内层发片的额前、后脑及两侧间隙；多角度轮廓、口鼻余量、原法线与固定挂点，不能以骨锚点对齐代替表面贴合。"
+          ],
+          "avoid": [
+            "不以单个脸型局部代替完整头模；不顺便重刷自由链。"
+          ],
+          "conditional": [
+            {
+              "when": "面罩或口鼻附近独立饰品",
+              "read": [
+                "modules/fitting/docs/hair_accessory_fitting.md#面罩与口鼻定位"
+              ]
+            }
+          ]
+        },
+        "rigging": {
+          "read": [
+            "modules/fitting/docs/hair_accessory_fitting.md#保留饰品骨骼",
+            "modules/rigging/docs/weights.md#动力骨饰品"
+          ],
+          "tools": [
+            "modules/rigging/scripts/inspect_scene.py"
+          ],
+          "checks": [
+            "真实头部挂点空间、所需祖先、骨链与额外根。"
+          ],
+          "avoid": [
+            "不导出参考头；不凭名称自动选择发型菜单。"
+          ],
+          "conditional": [
+            {
+              "when": "需要动力摆动或更换播放器支持",
+              "read": [
+                "modules/rigging/docs/dynamics.md#先查结构",
+                "modules/rigging/docs/dynamics.md#播放顺序与原生替代"
+              ]
+            }
+          ]
+        },
+        "packaging": {
+          "read": [
+            "modules/packaging/docs/components.md#饰品挂点",
+            "modules/packaging/docs/materials.md#饰品直接参数与湿润路径"
+          ],
+          "tools": [
+            "modules/packaging/scripts/sb3u.py",
+            "modules/packaging/scripts/build_zipmod.py",
+            "modules/packaging/scripts/check_zipmod.py"
+          ],
+          "checks": [
+            "活动实例的颜色/光泽接口和挂点；装甲与发丝分区。"
+          ],
+          "avoid": [
+            "不把服装运行时生成图接口照搬给饰品。"
+          ],
+          "conditional": [
+            {
+              "when": "饰品跨多个身体骨重绑，或换卡后网格残留但穿戴槽为空",
+              "read": [
+                "modules/packaging/docs/components.md#身体蒙皮饰品的加载与归属"
+              ]
+            }
+          ]
+        }
+      },
+      "stop_when": "已完成当前变更所需检查且无新证据时结束，不循环扩大范围。"
+    },
+    {
+      "id": "layers",
+      "name": "接缝与多层装配",
+      "aliases": [
+        "接缝",
+        "叠穿",
+        "带扣",
+        "领口",
+        "半脱",
+        "胸杯",
+        "layers"
+      ],
+      "classify": "明确前后侧、实际接触层、原共边/搭接/独立运动；一处可组合多种部件流程。",
+      "stages": {
+        "fitting": {
+          "read": [
+            "modules/fitting/docs/fitting_principles.md#共同变形与分层",
+            "modules/fitting/docs/shoe_and_seam_fitting.md#接缝闭合与覆盖"
+          ],
+          "tools": [
+            "modules/fitting/scripts/seam_deformation.py",
+            "modules/fitting/scripts/analyze_mesh_contact.py"
+          ],
+          "checks": [
+            "原连接、挂点和层序；隐藏检查内层后恢复整体；不只测身体。"
+          ],
+          "avoid": [
+            "不按距离焊不同衣层；不把相同材质视为同一刚性组件。"
+          ]
+        },
+        "rigging": {
+          "read": [
+            "modules/rigging/docs/weights.md#通用准备"
+          ],
+          "tools": [
+            "modules/rigging/scripts/skinning_surface.py"
+          ],
+          "checks": [
+            "整条边采样、四影响后共享权重、局部渐变和用户半脱对应。"
+          ],
+          "avoid": [
+            "硬扣硬带本来同权重时先查柔性背衬；避免把共同权重一直抹到大腿。"
+          ],
+          "conditional": [
+            {
+              "when": "有扣口背衬、硬带和覆盖层的共同驱动",
+              "read": [
+                "modules/rigging/docs/weights.md#扣口软层与叠穿接触"
+              ]
+            }
+          ]
+        },
+        "packaging": {
+          "read": [
+            "modules/packaging/docs/components.md#分类和半脱"
+          ],
+          "tools": [
+            "modules/packaging/scripts/sb3u.py",
+            "modules/packaging/scripts/build_zipmod.py",
+            "modules/packaging/scripts/check_zipmod.py"
+          ],
+          "checks": [
+            "全穿/半脱真实材质与可见层次；区分几何交叉和共面闪烁。"
+          ],
+          "avoid": [
+            "非共面交叉为零不等于无共面争夺；不能用隐藏件代替最终装配验证。"
+          ],
+          "conditional": [
+            {
+              "when": "透明叠层或共面闪烁",
+              "read": [
+                "modules/packaging/docs/materials.md#透明交叠与色彩断层"
+              ]
+            }
+          ]
+        }
+      },
+      "stop_when": "已完成当前变更所需检查且无新证据时结束，不循环扩大范围。"
+    },
+    {
+      "id": "surface",
+      "name": "材质与运行时控制",
+      "aliases": [
+        "材质",
+        "滑块",
+        "光泽",
+        "透明",
+        "surface",
+        "Shader",
+        "着色器",
+        "贴图",
+        "法线贴图"
+      ],
+      "classify": "先确认几何分区，再判断表面材质、目标Shader实际通道与运行时接口。",
+      "stages": {
+        "packaging": {
+          "read": [
+            "modules/packaging/docs/materials.md#源材质审计"
+          ],
+          "tools": [
+            "modules/packaging/scripts/texture_inventory.py",
+            "modules/packaging/scripts/cloth_uv_scale.py",
+            "modules/packaging/scripts/sb3u.py",
+            "modules/packaging/scripts/build_zipmod.py",
+            "modules/packaging/scripts/check_zipmod.py"
+          ],
+          "checks": [
+            "只改一路输入验证通道；实际Bundle像素响应、未选区域不变；新默认须查序列化材质。"
+          ],
+          "avoid": [
+            "不因属性显示就断言被使用；不以CPU图或常量RT替代原生生成链路；局部更新不重绑。"
+          ],
+          "conditional": [
+            {
+              "when": "修改服装运行时颜色/光泽输入",
+              "read": [
+                "modules/packaging/docs/materials.md#服装运行时输入与遮罩槽位"
+              ]
+            },
+            {
+              "when": "需要区分甲片、布料等表面质感",
+              "read": [
+                "modules/packaging/docs/materials.md#装甲与布料的局部质感"
+              ]
+            },
+            {
+              "when": "透明、双面或内外层效果",
+              "read": [
+                "modules/packaging/docs/materials.md#透明细节与光照",
+                "modules/packaging/docs/materials.md#透明层排序"
+              ]
+            },
+            {
+              "when": "切换后无法恢复模板 Shader",
+              "read": [
+                "docs/troubleshooting/materials.md#n05"
+              ]
+            },
+            {
+              "when": "登记后对象或部件消失",
+              "read": [
+                "docs/troubleshooting/materials.md#n26"
+              ]
+            }
+          ]
+        }
+      },
+      "stop_when": "已完成当前变更所需检查且无新证据时结束，不循环扩大范围。"
+    },
+    {
+      "id": "effect",
+      "name": "循环效果与粒子饰品",
+      "aliases": [
+        "特效",
+        "文字特效",
+        "粒子",
+        "循环效果",
+        "fx",
+        "effect"
+      ],
+      "classify": "按源相对变换、时间与发射行为选择已有模板，区分视觉循环与骨链动力。",
+      "stages": {
+        "packaging": {
+          "read": [
+            "modules/packaging/docs/looping_effects.md#从源关系选择实现",
+            "modules/packaging/docs/looping_effects.md#提取交接与能力边界",
+            "modules/packaging/docs/looping_effects.md#组装与交付"
+          ],
+          "tools": [
+            "modules/packaging/scripts/effect_uv.py",
+            "modules/packaging/scripts/sb3u.py",
+            "modules/packaging/scripts/build_zipmod.py",
+            "modules/packaging/scripts/check_zipmod.py"
+          ],
+          "checks": [
+            "代表效果先走通运行路径；组装保留直径/高度/位置关系，验完整循环与相关移动。",
+            "程序文字校正覆盖有效遮罩内各列、字号和播放时刻；新增坐标须回读保存的 Mesh 资产和实际 Bundle。"
+          ],
+          "avoid": [
+            "核对模板已有的播放能力。滚动纹理无法复现完整发射行为，高度差应单独处理。"
+          ]
+        }
+      },
+      "stop_when": "相关循环和组装验证通过后结束；没有动力需求不扩展骨链测试。"
+    }
+  ],
+  "stage_workflows": {
+    "fitting": "modules/fitting/WORKFLOW.md",
+    "rigging": "modules/rigging/docs/workflow.md",
+    "packaging": "modules/packaging/docs/workflow.md"
+  }
+}

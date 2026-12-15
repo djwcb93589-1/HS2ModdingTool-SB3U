@@ -1,0 +1,18 @@
+{
+  "template": "input/template.unity3d",
+  "output": "stage/abdata/chara/example/top.unity3d",
+  "prefab_path_id": "1001",
+  "fbx": "../_rigging/meshes/example_top.fbx",
+  "meshes": [
+    {
+      "source": "Garment",
+      "renderer": "Top"
+    }
+  ],
+  "textures": [
+    {
+      "path_id": "2001",
+      "file": "input/main.png"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+240
+0
+example_outfit_top
+ID,Kind,Possess,Name,EN_US,MainManifest,MainAB,MainData,StateType,Coordinate,NotBra,OverBodyMaskAB,OverBodyMask,OverBraMaskAB,OverBraMask,BreakDisableMask,OverInnerTBMaskAB,OverInnerTBMask,OverInnerBMaskAB,OverInnerBMask,OverPanstMaskAB,OverPanstMask,OverBodyBMaskAB,OverBodyBMask,MainTex,ColorMaskTex,MainTex02,ColorMask02Tex,MainTex03,ColorMask03Tex,KokanHide,ThumbAB,ThumbTex
+123456,0,1,示例上装,Example Top,abdata,chara/example/top.unity3d,example_top,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,example_main,example_mask,0,0,0,0,0,chara/example/top.unity3d,example_thumb

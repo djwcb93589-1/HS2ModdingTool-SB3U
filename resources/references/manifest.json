@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "sha256": {
+    "resources/references/body.fbx": "5725c59afce200b8de8cd13c1b3d5f8c3ff973003de51ed992c9fc02ebcd157b",
+    "resources/references/head-reference.obj": "332b3cfa681a4091dcc1ffd9757b2b00017f72addda0dbf1342226bbce0e21fe",
+    "resources/references/standard-bones.xlsx": "246b2f13c2396fd35684636e03ffbf51ce85d2c2c21ffb4acc6d4708b7f0d7e9"
+  }
+}

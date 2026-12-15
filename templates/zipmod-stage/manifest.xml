@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest schema-ver="1">
+  <guid>example.outfit</guid>
+  <name>Example Outfit</name>
+  <author>Example Author</author>
+  <version>1.0.0</version>
+  <game>Honey Select 2</game>
+</manifest>

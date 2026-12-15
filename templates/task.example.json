@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "source_blend": "model.blend",
+  "stages": [
+    {
+      "id": "fitting",
+      "module": "fitting",
+      "engine": "blender",
+      "blend": "model.blend",
+      "script": "repo:modules/fitting/scripts/analyze_fit_scene.py",
+      "inputs": [
+        "model.blend"
+      ],
+      "outputs": [
+        "_fitting/scene.json"
+      ],
+      "args": [
+        "scene.json"
+      ]
+    },
+    {
+      "id": "rigging",
+      "module": "rigging",
+      "engine": "blender",
+      "blend": "model.blend",
+      "script": "repo:modules/rigging/scripts/export_fbx_groups.py",
+      "inputs": [
+        "model.blend",
+        "_rigging/export_groups.json"
+      ],
+      "outputs": [
+        "_rigging/meshes/example_top.fbx"
+      ],
+      "args": [
+        "--config",
+        "${work}/export_groups.json",
+        "--output-dir",
+        "${work}/meshes"
+      ],
+      "depends_on": [
+        "fitting"
+      ]
+    },
+    {
+      "id": "edit",
+      "module": "packaging",
+      "engine": "python",
+      "script": "repo:scripts/hs2tool.py",
+      "args": [
+        "edit",
+        "--job",
+        "${work}/sb3.json"
+      ],
+      "inputs": [
+        "_rigging/meshes/example_top.fbx",
+        "_packaging/sb3.json",
+        "_packaging/input/template.unity3d",
+        "_packaging/input/main.png"
+      ],
+      "outputs": [
+        "_packaging/stage/abdata/chara/example/top.unity3d"
+      ],
+      "depends_on": [
+        "rigging"
+      ]
+    },
+    {
+      "id": "pack",
+      "module": "packaging",
+      "engine": "python",
+      "script": "repo:scripts/hs2tool.py",
+      "args": [
+        "pack",
+        "--job",
+        "${work}/zipmod.json"
+      ],
+      "inputs": [
+        "_packaging/zipmod.json",
+        "_packaging/stage/manifest.xml",
+        "_packaging/stage/abdata/list/characustom/00/fo_top_00.csv",
+        "_packaging/stage/abdata/chara/example/top.unity3d"
+      ],
+      "outputs": [
+        "deliverables/example_mod.zipmod"
+      ],
+      "depends_on": [
+        "edit"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "path_base": "catalog-directory",
+  "assets": [
+    {"id": "standard-body", "name": "HS2 标准身体", "kind": "reference", "modules": ["fitting", "rigging"], "path": "references/body.fbx", "use": "只读身体与骨架参考，不作为可见成品导出"},
+    {"id": "head-position", "name": "HS2 头模定位", "kind": "reference", "modules": ["fitting", "rigging"], "path": "references/head-reference.obj", "use": "只读头部定位参考；单位厘米，不依赖外部材质"},
+    {"id": "standard-bones", "name": "HS2 标准骨名表", "kind": "reference", "modules": ["rigging", "packaging"], "path": "references/standard-bones.xlsx", "use": "额外骨判定参考，实际骨名、大小写与父链仍核对当前游戏骨架"}
+  ]
+}
